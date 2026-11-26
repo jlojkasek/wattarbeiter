@@ -1,4 +1,4 @@
-package io.github.jlojkasek.rideintervals
+package io.github.jlojkasek.wattarbeiter
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice

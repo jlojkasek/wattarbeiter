@@ -19,6 +19,8 @@
 
 Bei einem neuen Release bietet der Karoo das Update in den Details der installierten Erweiterung an. Bestätige es dort am Gerät. [Hammerhead-Anleitung zu Updates](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading)
 
+Wenn du noch **v0.1.0** verwendest, installiere die aktuelle APK einmal neu. Seit **v0.1.1** heißt das Android-Paket `io.github.jlojkasek.wattarbeiter`. Übertrage eigene Vorlageneinstellungen bei Bedarf von Hand, entferne die alte Installation und füge das Datenfeld bei Bedarf erneut zum Fahrprofil hinzu.
+
 ## Vorlagen und Einstellungen
 
 | Vorlage | Belastung | Erholung |

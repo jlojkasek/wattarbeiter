@@ -1,4 +1,4 @@
-package io.github.jlojkasek.rideintervals
+package io.github.jlojkasek.wattarbeiter
 
 import java.util.UUID
 import kotlin.math.roundToInt

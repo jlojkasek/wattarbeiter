@@ -1,4 +1,4 @@
-package io.github.jlojkasek.rideintervals
+package io.github.jlojkasek.wattarbeiter
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

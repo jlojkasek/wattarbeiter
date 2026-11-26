@@ -1,4 +1,4 @@
-package io.github.jlojkasek.rideintervals
+package io.github.jlojkasek.wattarbeiter
 
 import android.Manifest
 import android.app.Activity

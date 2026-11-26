@@ -4,22 +4,22 @@ plugins {
 }
 
 android {
-    namespace = "io.github.jlojkasek.rideintervals"
+    namespace = "io.github.jlojkasek.wattarbeiter"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.jlojkasek.rideintervals"
+        applicationId = "io.github.jlojkasek.wattarbeiter"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.1.1"
     }
 
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
         release {
             manifestPlaceholders["karooManifestUrl"] =
-                "https://github.com/jlojkasek/wattarbeiter/releases/latest/download/manifest.json"
+                "https://github.com/jlojkasek/wattarbeiter/releases/latest/download/wattarbeiter-manifest.json"
         }
     }
 

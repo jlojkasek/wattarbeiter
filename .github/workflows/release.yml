@@ -58,8 +58,14 @@ jobs:
           latest_tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
             --json tagName --jq '.[0].tagName // empty')"
           if [[ -n "$latest_tag" ]]; then
-            gh release download --pattern manifest.json --output "$RUNNER_TEMP/previous-manifest.json"
+            manifest_name=wattarbeiter-manifest.json
+            if [[ "$latest_tag" == v0.1.0 ]]; then
+              manifest_name=manifest.json
+            fi
+            gh release download "$latest_tag" --pattern "$manifest_name" --output "$RUNNER_TEMP/previous-manifest.json"
           fi
+          # Keep installations with the old package ID on their last compatible version.
+          gh release download v0.1.0 --pattern manifest.json --dir dist
           python3 - <<'PY'
           import json
           import os
@@ -75,7 +81,7 @@ jobs:
           ).groups()
           if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{version}":
               raise SystemExit("The tag must match the APK versionName (vMAJOR.MINOR.PATCH).")
-          if package != "io.github.jlojkasek.rideintervals" or int(code) <= 0:
+          if package != "io.github.jlojkasek.wattarbeiter" or int(code) <= 0:
               raise SystemExit("Unexpected release package or version code.")
 
           previous = Path(os.environ["RUNNER_TEMP"]) / "previous-manifest.json"
@@ -97,7 +103,9 @@ jobs:
               ],
               "tags": ["performance"],
           }
-          Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+          Path("dist/wattarbeiter-manifest.json").write_text(
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+          )
           PY
-          gh release create "$GITHUB_REF_NAME" dist/wattarbeiter.apk dist/manifest.json \
+          gh release create "$GITHUB_REF_NAME" dist/wattarbeiter.apk dist/wattarbeiter-manifest.json dist/manifest.json \
             --verify-tag --latest --title "wattarbeiter $GITHUB_REF_NAME" --notes-from-tag
