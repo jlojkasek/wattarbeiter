@@ -1,0 +1,12 @@
+<ExtensionInfo
+    id="rideintervals"
+    displayName="@string/app_name"
+    icon="@drawable/ic_intervals"
+    scansDevices="false">
+    <DataType
+        typeId="intervals"
+        displayName="@string/app_name"
+        description="@string/field_description"
+        graphical="true"
+        icon="@drawable/ic_intervals" />
+</ExtensionInfo>

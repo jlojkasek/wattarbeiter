@@ -1,0 +1,66 @@
+<resources>
+    <color name="field_bg">#112623</color>
+    <color name="field_tile">#25413C</color>
+    <color name="field_text">#F3F8F4</color>
+    <color name="field_muted">#CCDBD5</color>
+    <color name="field_good">#C5F479</color>
+    <color name="field_high">#FFBEA6</color>
+    <color name="field_low">#B6DFFF</color>
+    <color name="field_heart_rate">#FF8C99</color>
+    <style name="WorkoutMetric">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="WorkoutMetricLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">15dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/field_muted</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">11sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+    <style name="WorkoutMetricValue" parent="WorkoutMetricLabel">
+        <item name="android:layout_height">23dp</item>
+        <item name="android:textColor">@color/field_text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">18sp</item>
+    </style>
+    <style name="PresetTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:background">@drawable/field_tile</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textColor">@color/field_text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="RecoveryButton" parent="PresetTile">
+        <item name="android:background">@drawable/recovery_button</item>
+        <item name="android:textColor">@color/field_low</item>
+    </style>
+    <style name="StopButton" parent="PresetTile">
+        <item name="android:background">@drawable/stop_button</item>
+        <item name="android:textColor">@color/field_high</item>
+    </style>
+    <style name="StartButton" parent="PresetTile">
+        <item name="android:background">@drawable/start_button</item>
+        <item name="android:textColor">@color/field_good</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">18sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+</resources>

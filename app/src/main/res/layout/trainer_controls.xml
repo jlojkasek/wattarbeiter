@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/trainer_controls" android:layout_width="match_parent"
+    android:layout_height="42dp" android:orientation="horizontal"
+    android:gravity="center_vertical" android:visibility="gone">
+    <TextView android:id="@+id/trainer_status" android:layout_width="0dp"
+        android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical"
+        android:paddingStart="6dp" android:textSize="12sp" android:maxLines="2"
+        android:textColor="@color/field_muted" />
+    <TextView android:id="@+id/trainer_action" android:layout_width="wrap_content"
+        android:layout_height="match_parent" android:background="@drawable/field_tile"
+        android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp"
+        android:textStyle="bold" android:textSize="13sp" android:textColor="@color/field_good" />
+</LinearLayout>

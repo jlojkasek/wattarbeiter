@@ -1,0 +1,6 @@
+wattarbeiter
+Copyright 2026 Jannes Lojkasek
+
+Includes the Hammerhead Karoo Extensions SDK under Apache-2.0.
+Copyright SRAM LLC.
+https://github.com/hammerheadnav/karoo-ext

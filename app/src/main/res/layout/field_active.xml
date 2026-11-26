@@ -1,0 +1,83 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/field_bg" android:padding="8dp">
+
+    <TextView android:id="@+id/phase_title" android:layout_width="match_parent" android:layout_height="30dp"
+        android:gravity="center" android:textColor="@color/field_good" android:maxLines="1"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="13sp"
+        android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp"
+        android:textStyle="bold" />
+
+    <TextView android:id="@+id/work_timer" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="0.92" android:gravity="center" android:maxLines="1"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="18sp" android:autoSizeMaxTextSize="62sp"
+        android:autoSizeStepGranularity="2sp" android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold" android:textColor="@color/field_text" android:includeFontPadding="false" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1.35">
+        <ImageView android:id="@+id/power_hud" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="0.57"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/power_now" android:layout_width="0dp"
+                    android:layout_height="match_parent" android:layout_weight="1"
+                    android:gravity="center" android:maxLines="1"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp"
+                    android:autoSizeMaxTextSize="52sp" android:autoSizeStepGranularity="2sp"
+                    android:fontFamily="sans-serif-condensed" android:textStyle="bold"
+                    android:textColor="@color/field_text" android:includeFontPadding="false" />
+                <LinearLayout android:id="@+id/heart_rate" android:layout_width="52dp"
+                    android:layout_height="wrap_content" android:layout_marginEnd="7dp"
+                    android:orientation="vertical" android:visibility="gone">
+                    <TextView style="@style/WorkoutMetricLabel" android:text="@string/heart_rate_short"
+                        android:textColor="@color/field_heart_rate" />
+                    <TextView android:id="@+id/heart_rate_value" style="@style/WorkoutMetricValue"
+                        android:textColor="@color/field_heart_rate" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="0.24" />
+            <TextView android:id="@+id/power_target" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="0.19"
+                android:gravity="center" android:maxLines="1"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp"
+                android:textColor="@color/field_muted" android:includeFontPadding="false" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="52dp"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingTop="3dp" android:paddingBottom="3dp">
+        <LinearLayout style="@style/WorkoutMetric">
+            <TextView style="@style/WorkoutMetricLabel" android:text="@string/average_interval_power" />
+            <TextView android:id="@+id/average_watts" style="@style/WorkoutMetricValue" />
+        </LinearLayout>
+        <TextView android:id="@+id/power_status" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_weight="1.4"
+            android:gravity="center" android:maxLines="2" android:textColor="@color/field_text"
+            android:textStyle="bold" android:paddingStart="3dp" android:paddingEnd="3dp"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" />
+        <LinearLayout style="@style/WorkoutMetric">
+            <TextView style="@style/WorkoutMetricLabel" android:text="@string/current_cadence" />
+            <TextView android:id="@+id/current_cadence" style="@style/WorkoutMetricValue" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/trainer_controls" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="0.65" android:orientation="horizontal">
+        <TextView android:id="@+id/phase_action" style="@style/RecoveryButton" android:text="@string/recovery" />
+        <TextView android:id="@+id/end_interval" style="@style/StopButton" android:text="@string/end" />
+        <TextView android:id="@+id/repeat_interval" style="@style/StartButton" android:visibility="gone" />
+        <TextView android:id="@+id/choose_interval" style="@style/PresetTile"
+            android:visibility="gone" android:text="@string/selection" />
+    </LinearLayout>
+</LinearLayout>

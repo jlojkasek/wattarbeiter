@@ -1,0 +1,99 @@
+name: Karoo release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: karoo-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ANDROID_BUILD_TOOLS: '35.0.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build and test
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;$ANDROID_BUILD_TOOLS"
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Sign and verify the APK
+        env:
+          KAROO_KEYSTORE_BASE64: ${{ secrets.KAROO_KEYSTORE_BASE64 }}
+          KAROO_KEYSTORE_PASSWORD: ${{ secrets.KAROO_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          keystore="$(mktemp)"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "${KAROO_KEYSTORE_BASE64:?Missing release keystore}" | base64 --decode > "$keystore"
+          : "${KAROO_KEYSTORE_PASSWORD:?Missing release keystore password}"
+          mkdir -p dist
+          tool_dir="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
+          "$tool_dir/apksigner" sign --ks "$keystore" --ks-key-alias wattarbeiter \
+            --ks-pass env:KAROO_KEYSTORE_PASSWORD --out dist/wattarbeiter.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tool_dir/apksigner" verify dist/wattarbeiter.apk
+          "$tool_dir/aapt" dump badging dist/wattarbeiter.apk > dist/apk-metadata.txt
+      - name: Generate the update manifest and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
+            --json tagName --jq '.[0].tagName // empty')"
+          if [[ -n "$latest_tag" ]]; then
+            gh release download --pattern manifest.json --output "$RUNNER_TEMP/previous-manifest.json"
+          fi
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          metadata = Path("dist/apk-metadata.txt").read_text()
+          package, code, version = re.search(
+              r"^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']+)'",
+              metadata,
+              re.MULTILINE,
+          ).groups()
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{version}":
+              raise SystemExit("The tag must match the APK versionName (vMAJOR.MINOR.PATCH).")
+          if package != "io.github.jlojkasek.rideintervals" or int(code) <= 0:
+              raise SystemExit("Unexpected release package or version code.")
+
+          previous = Path(os.environ["RUNNER_TEMP"]) / "previous-manifest.json"
+          if previous.exists() and int(code) <= json.loads(previous.read_text())["latestVersionCode"]:
+              raise SystemExit("Increase versionCode before publishing an update.")
+
+          repo_url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+          manifest = {
+              "label": "wattarbeiter",
+              "packageName": package,
+              "latestApkUrl": f"{repo_url}/releases/download/{tag}/wattarbeiter.apk",
+              "latestVersion": version,
+              "latestVersionCode": int(code),
+              "developer": "Jannes Lojkasek",
+              "description": "Spontane Leistungsintervalle auf dem Hammerhead Karoo.",
+              "screenshotUrls": [
+                  f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{tag}/docs/screenshots/{image}.png"
+                  for image in ("intervall", "erholung", "einstellungen")
+              ],
+              "tags": ["performance"],
+          }
+          Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+          PY
+          gh release create "$GITHUB_REF_NAME" dist/wattarbeiter.apk dist/manifest.json \
+            --verify-tag --latest --title "wattarbeiter $GITHUB_REF_NAME" --notes-from-tag
