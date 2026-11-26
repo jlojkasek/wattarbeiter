@@ -26,6 +26,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: ''
+          log-accepted-android-sdk-licenses: false
       - name: Build and test
         run: |
           sdkmanager "platforms;android-35" "build-tools;$ANDROID_BUILD_TOOLS"
@@ -41,7 +45,7 @@ jobs:
           printf '%s' "${KAROO_KEYSTORE_BASE64:?Missing release keystore}" | base64 --decode > "$keystore"
           : "${KAROO_KEYSTORE_PASSWORD:?Missing release keystore password}"
           mkdir -p dist
-          tool_dir="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
+          tool_dir="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/$ANDROID_BUILD_TOOLS"
           "$tool_dir/apksigner" sign --ks "$keystore" --ks-key-alias wattarbeiter \
             --ks-pass env:KAROO_KEYSTORE_PASSWORD --out dist/wattarbeiter.apk \
             app/build/outputs/apk/release/app-release-unsigned.apk
