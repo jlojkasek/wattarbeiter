@@ -2,6 +2,7 @@ package io.github.jlojkasek.wattarbeiter
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -23,6 +24,10 @@ class SettingsActivity : Activity() {
     private lateinit var form: LinearLayout
     private lateinit var trainerPicker: TrainerPicker
     private lateinit var trainerButton: Button
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withUiLocale(systemUiLocale()))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

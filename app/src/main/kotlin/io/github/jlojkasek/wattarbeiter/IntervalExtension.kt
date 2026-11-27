@@ -89,17 +89,28 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
         override fun startView(context: Context, config: ViewConfig, emitter: ViewEmitter) {
             val viewJob = scope.launch {
                 emitter.onNext(UpdateGraphicConfig(showHeader = false))
+                var locale = systemUiLocale()
+                var displayContext = context.withUiLocale(locale)
                 if (config.gridSize.first < 55 || config.gridSize.second < 50) {
-                    emitter.updateView(RemoteViews(context.packageName, R.layout.field_small))
+                    emitter.updateView(RemoteViews(context.packageName, R.layout.field_small).apply {
+                        setTextViewText(R.id.full_page_hint, displayContext.getString(R.string.full_page_hint))
+                    })
                     return@launch
                 }
                 if (config.preview) {
-                    emitter.updateView(menu(context, preview = true))
+                    emitter.updateView(menu(displayContext, preview = true))
                     return@launch
                 }
                 do {
+                    val currentLocale = systemUiLocale()
+                    if (locale != currentLocale) {
+                        locale = currentLocale
+                        displayContext = context.withUiLocale(locale)
+                    }
                     val run = engine.run
-                    emitter.updateView(if (run == null || choosingDuringRecovery) menu(context) else active(context, run))
+                    emitter.updateView(
+                        if (run == null || choosingDuringRecovery) menu(displayContext) else active(displayContext, run)
+                    )
                     delay(1000)
                 } while (isActive)
             }
@@ -295,9 +306,11 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
         view.setTextViewText(R.id.menu_status, status)
         if (!preview) view.showTrainerControls(context)
         for ((preset, id) in presetTiles) view.setTextViewText(id, preset.selectionLabel(context, separator = "\n"))
-        if (recoveryInProgress) {
-            view.setContentDescription(R.id.menu_back, context.getString(R.string.back_to_recovery))
-        }
+        view.setContentDescription(R.id.menu_back, context.getString(
+            if (recoveryInProgress) R.string.back_to_recovery else R.string.back_to_previous_page
+        ))
+        view.setTextViewText(R.id.preset_recovery, context.getString(R.string.recovery))
+        view.setTextViewText(R.id.end_recovery, context.getString(R.string.end_recovery))
         view.setViewVisibility(R.id.preset_recovery, if (recoveryInProgress) View.GONE else View.VISIBLE)
         view.setViewVisibility(R.id.end_recovery, if (recoveryInProgress) View.VISIBLE else View.GONE)
         if (!preview) view.bind(context, R.id.menu_back, PREVIOUS_PAGE)
@@ -373,16 +386,22 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
         view.setTextColor(R.id.power_now, signal)
         view.setViewVisibility(R.id.heart_rate, if (heartRate == null) View.GONE else View.VISIBLE)
         if (heartRate != null) {
+            view.setTextViewText(R.id.heart_rate_label, context.getString(R.string.heart_rate_short))
             view.setTextViewText(R.id.heart_rate_value, heartRate.toString())
             view.setContentDescription(R.id.heart_rate, context.getString(R.string.heart_rate_reading, heartRate))
         }
         view.setTextViewText(R.id.power_target, targetLabel)
         view.setTextViewText(R.id.power_status, if (paused) context.getString(R.string.ride_paused) else status)
         view.setTextColor(R.id.power_status, signal)
+        view.setTextViewText(R.id.average_power_label, context.getString(R.string.average_interval_power))
+        view.setTextViewText(R.id.cadence_label, context.getString(R.string.current_cadence))
         view.setTextViewText(R.id.average_watts, context.getString(R.string.metric_watts, average?.toString() ?: "—"))
         view.setTextViewText(R.id.current_cadence, context.getString(R.string.metric_cadence, cadence?.toString() ?: "—"))
         view.showTrainerControls(context)
         val canRepeat = recovery && preset != null
+        view.setTextViewText(R.id.phase_action, context.getString(R.string.recovery))
+        view.setTextViewText(R.id.end_interval, context.getString(R.string.end))
+        view.setTextViewText(R.id.choose_interval, context.getString(R.string.selection))
         view.setViewVisibility(R.id.phase_action, if (recovery) View.GONE else View.VISIBLE)
         view.setViewVisibility(R.id.end_interval, if (recovery) View.GONE else View.VISIBLE)
         view.setViewVisibility(R.id.repeat_interval, if (canRepeat) View.VISIBLE else View.GONE)

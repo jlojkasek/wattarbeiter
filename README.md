@@ -1,59 +1,65 @@
 # wattarbeiter
 
-**Starte Leistungsintervalle spontan auf deinem Hammerhead Karoo.** Wenn die Strecke passt, wählst du direkt auf der Datenseite eine Vorlage. Während der Belastung siehst du Restzeit, aktuelle 3-Sekunden-Leistung und deinen Zielbereich auf einen Blick. Zur nächsten Belastung kommst du mit einem Fingertipp.
+**Start power intervals whenever the road suits you on your Hammerhead Karoo.** Pick a preset directly from the data page. During the effort, see time remaining, current 3-second power, and your target range at a glance. Start the next effort with one tap.
 
-[APK herunterladen](https://github.com/jlojkasek/wattarbeiter/releases/latest/download/wattarbeiter.apk) · [Releases und Änderungen](https://github.com/jlojkasek/wattarbeiter/releases)
+[Download APK](https://github.com/jlojkasek/wattarbeiter/releases/latest/download/wattarbeiter.apk) · [Releases and changes](https://github.com/jlojkasek/wattarbeiter/releases)
 
 <p>
-  <img src="docs/screenshots/intervall.png" alt="Laufendes Intervall mit Restzeit, Leistungsziel, Herzfrequenz und Kadenz" width="230">
-  <img src="docs/screenshots/erholung.png" alt="Erholung nach Ablauf der Sollzeit, mit Schaltflächen zum Wiederholen und Auswählen" width="230">
-  <img src="docs/screenshots/einstellungen.png" alt="wattarbeiter-Einstellungen für Karoo-Runden, Smarttrainer-Beta und Intervallvorlagen" width="230">
+  <img src="docs/screenshots/interval.png" alt="Active interval with time remaining, power target, heart rate, and cadence" width="230">
+  <img src="docs/screenshots/recovery.png" alt="Recovery after the countdown, with buttons to repeat or choose an interval" width="230">
+  <img src="docs/screenshots/settings.png" alt="wattarbeiter settings for Karoo laps, the smart trainer beta, and interval presets" width="230">
 </p>
 
-## Installieren und losfahren
+The interval and recovery screenshots show sample sensor readings.
 
-1. Öffne auf deinem Smartphone die Seite mit dem [aktuellen Release](https://github.com/jlojkasek/wattarbeiter/releases/latest). Halte den Link zu `wattarbeiter.apk` gedrückt und teile ihn mit der Hammerhead Companion App. Bestätige die Installation am Karoo. Dieser Installationsweg ist für den Karoo der neuesten Generation dokumentiert. [Hammerhead-Anleitung](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading)
-2. Füge in deinem Fahrprofil eine Datenseite hinzu und platziere **wattarbeiter** als einziges Datenfeld darauf.
-3. Starte die Fahrtaufzeichnung und tippe auf eine Vorlage. Ein Signalton meldet den Wechsel zwischen Belastung und Erholung. Eine Fahrtpause hält den Timer an.
-4. Nach der Sollzeit läuft die Erholung mit einem Plus weiter. Tippe auf **Start**, um die letzte Vorlage zu wiederholen, auf **Auswahl**, um eine andere Vorlage zu wählen, oder auf **Erholung beenden**, um frei weiterzufahren.
+## Install and ride
 
-Bei einem neuen Release bietet der Karoo das Update in den Details der installierten Erweiterung an. Bestätige es dort am Gerät. [Hammerhead-Anleitung zu Updates](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading)
+1. Open the [latest release](https://github.com/jlojkasek/wattarbeiter/releases/latest) on your phone. Press and hold the link to `wattarbeiter.apk` and share it with the Hammerhead Companion App. Confirm the installation on the Karoo. Hammerhead documents this method for the latest generation of Karoo. [Hammerhead installation guide](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading)
+2. Add a data page to your ride profile and place **wattarbeiter** on it as the only data field.
+3. Start recording your ride and tap a preset. A beep signals the transition between work and recovery. Pausing the ride pauses the timer.
+4. Once the recovery countdown finishes, the timer counts up with a plus sign. Tap **Start** to repeat the last preset, **Choose** to pick another, or **End recovery** to ride freely.
 
-Wenn du noch **v0.1.0** verwendest, installiere die aktuelle APK einmal neu. Seit **v0.1.1** heißt das Android-Paket `io.github.jlojkasek.wattarbeiter`. Übertrage eigene Vorlageneinstellungen bei Bedarf von Hand, entferne die alte Installation und füge das Datenfeld bei Bedarf erneut zum Fahrprofil hinzu.
+When a new release is available, the Karoo offers the update on the installed extension's details page. Confirm the update on the device. [Hammerhead update guide](https://support.hammerhead.io/hc/en-us/articles/31576497036827-Companion-App-Sideloading)
 
-## Vorlagen und Einstellungen
+If you are still using **v0.1.0**, install the latest APK once as a fresh installation. Starting with **v0.1.1**, the Android package ID is `io.github.jlojkasek.wattarbeiter`. Copy any custom preset settings manually, remove the old installation, and add the data field to your ride profile again if needed.
 
-| Vorlage | Belastung | Erholung |
+wattarbeiter follows your system language. The interface is German when German is the primary system language and English for every other system language.
+
+## Presets and settings
+
+| Preset | Work | Recovery |
 | --- | --- | --- |
 | VO₂max | 4 min | 2 min |
-| Aerobe Leistung | 8 min | 2 min |
-| Schwelle | 16 min | 3 min |
-| 30/15 | 13 × 30 s, dazwischen 15 s locker | 3 min nach der Serie |
-| Sprint | 30 s maximal | 4 min |
+| Aerobic Power | 8 min | 2 min |
+| Threshold | 16 min | 3 min |
+| 30/15 | 13 × 30 s, with 15 s easy in between | 3 min after the set |
+| Sprint | 30 s at maximum effort | 4 min |
 | Tempo | 20 min | 3 min |
-| Sweetspot | 10 min | 5 min |
+| Sweet Spot | 10 min | 5 min |
 
-In den Einstellungen kannst du Belastungsdauer, Wattziel und Erholung pro Vorlage anpassen. Auf der Datenseite zeigt der Marker deine Position zum Zielkorridor. Außerhalb des Korridors steht daneben, wie viele Watt bis zur nächsten Zielgrenze fehlen oder darüber liegen. Wenn Sensorwerte vorliegen, siehst du auch Herzfrequenz und Kadenz.
+In Settings, you can adjust work duration, power target, and recovery for each preset. The marker on the data page shows where your current power sits relative to the target range. Outside the range, the field shows how many watts you are above or below the nearest target boundary. Heart rate and cadence appear when sensor data is available.
 
-Die Vorlagen zählen gestartete Intervalle pro Fahrt. Bei **30/15** wechseln kurze Belastung und Erholung automatisch, und die Anzeige zählt Serien und Wiederholungen. Wenn du Karoo-Runden aktivierst, markieren sie die längeren Phasen. Eine 30/15-Serie bleibt als Einheit zusammen.
+Presets track how many intervals you start during a ride. The **30/15** preset automatically alternates short efforts and recovery, and the display counts sets and repetitions. If you enable Karoo laps, they mark the longer phases. Each 30/15 set stays together as one lap.
 
-Die 4-, 8- und 16-Minuten-Formate orientieren sich an [Seiler et al.](https://pubmed.ncbi.nlm.nih.gov/21812820/), 30/15 an [Rønnestad et al.](https://pubmed.ncbi.nlm.nih.gov/31977120/) und die Sprintdauer am [untersuchten 30-s-Sprintformat](https://pubmed.ncbi.nlm.nih.gov/31250088/). Wattziele, Erholungswerte und die Vorlagen für Tempo und Sweetspot sind anpassbare App-Vorgaben.
+The 4-, 8-, and 16-minute formats draw on the work of [Seiler et al.](https://pubmed.ncbi.nlm.nih.gov/21812820/), the 30/15 format on [Rønnestad et al.](https://pubmed.ncbi.nlm.nih.gov/31977120/), and the sprint duration on a [study using 30-second sprints](https://pubmed.ncbi.nlm.nih.gov/31250088/). Power targets, recovery settings, and the Tempo and Sweet Spot presets are adjustable app defaults.
 
-### Smarttrainer-Beta
+### Smart trainer beta
 
-Aktiviere **Smarttrainer (Beta)**, erlaube Bluetooth und wähle einen FTMS-Trainer aus. Starte die Aufzeichnung in einem Indoor-Profil und tippe auf **ERG verbinden**. Wenn Zwift oder eine andere App den Trainer bereits steuert, gib ihn dort zuerst frei.
+Enable **Smart trainer (beta)**, allow Bluetooth access, and select an FTMS trainer. Start recording in an indoor profile and tap **Connect ERG**. If Zwift or another app already controls the trainer, disconnect it there first.
 
-Die Beta ist standardmäßig aus. Sie regelt bei längeren Intervallen und in der Erholung die Leistung per FTMS. Sprint und 30/15 fährst du in der Beta frei nach Anzeige. Nach Fahrtpause, Fahrtende oder Verbindungsverlust gibst du die Steuerung erneut frei. Für die Leistungsaufzeichnung benötigt Karoo OS eine eigene Leistungsquelle, etwa denselben Trainer als ANT+-Leistungssensor.
+The beta is off by default. It controls power via FTMS during longer intervals and recovery. Sprint and 30/15 efforts are ridden freely with on-screen guidance. Reconnect ERG after a ride pause, the end of a ride, or a lost connection. Karoo OS needs its own power source to record power, such as the same trainer paired as an ANT+ power sensor.
 
-## Für Entwickler:innen
+## Development
 
-Lokaler Build mit JDK 17 oder neuer und Android SDK 35.
+Build locally with JDK 17 or later and Android SDK 35.
 
 ```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Neue Releases werden aus Tags im Format `vMAJOR.MINOR.PATCH` gebaut. Aktualisiere zuerst `versionName` und den aufsteigenden `versionCode` in [app/build.gradle.kts](app/build.gradle.kts). Verwende beim Taggen einen annotierten Tag mit den Release-Hinweisen. Der [Release-Workflow](.github/workflows/release.yml) testet und signiert die APK und veröffentlicht das dazugehörige Karoo-Manifest. Für Updates müssen Release-Paket-ID und Signaturschlüssel gleich bleiben.
+Build releases from tags in the form `vMAJOR.MINOR.PATCH`. First update `versionName` and increment `versionCode` in [app/build.gradle.kts](app/build.gradle.kts). Use an annotated tag with the release notes. The [release workflow](.github/workflows/release.yml) tests and signs the APK and publishes the Karoo manifest. Updates require the same release package ID and signing key.
 
-wattarbeiter steht unter [Apache 2.0](LICENSE). Das mitgelieferte [Karoo-SDK](vendor/karoo-ext/UPSTREAM.md) behält seine ursprünglichen Lizenz- und Copyright-Hinweise.
+See the [repository instructions](AGENTS.md) for the English-language policy on GitHub.
+
+wattarbeiter is licensed under the [Apache License 2.0](LICENSE). The bundled [Karoo SDK](vendor/karoo-ext/UPSTREAM.md) retains its original license and copyright notices.

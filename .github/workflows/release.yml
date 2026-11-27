@@ -96,10 +96,10 @@ jobs:
               "latestVersion": version,
               "latestVersionCode": int(code),
               "developer": "Jannes Lojkasek",
-              "description": "Spontane Leistungsintervalle auf dem Hammerhead Karoo.",
+              "description": "On-the-fly power intervals on your Hammerhead Karoo.",
               "screenshotUrls": [
                   f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{tag}/docs/screenshots/{image}.png"
-                  for image in ("intervall", "erholung", "einstellungen")
+                  for image in ("interval", "recovery", "settings")
               ],
               "tags": ["performance"],
           }

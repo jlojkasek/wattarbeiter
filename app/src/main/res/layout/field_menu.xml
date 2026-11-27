@@ -6,7 +6,7 @@
         android:paddingStart="3dp" android:paddingEnd="3dp" android:paddingBottom="4dp">
         <ImageView android:id="@+id/menu_back" android:layout_width="48dp" android:layout_height="48dp"
             android:background="@drawable/field_tile" android:src="@drawable/ic_arrow_back"
-            android:scaleType="center" android:contentDescription="@string/back_to_previous_page" />
+            android:scaleType="center" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical" android:paddingStart="9dp">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -35,8 +35,8 @@
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
         <TextView android:id="@+id/preset_sprint" style="@style/PresetTile" />
-        <TextView android:id="@+id/preset_recovery" style="@style/RecoveryButton" android:text="@string/recovery" />
+        <TextView android:id="@+id/preset_recovery" style="@style/RecoveryButton" />
         <TextView android:id="@+id/end_recovery" style="@style/StopButton"
-            android:visibility="gone" android:text="@string/end_recovery" />
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
