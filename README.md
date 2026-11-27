@@ -39,7 +39,9 @@ wattarbeiter follows your system language. The interface is German when German i
 
 In Settings, you can adjust work duration, power target, and recovery for each preset. The marker on the data page shows where your current power sits relative to the target range. Outside the range, the field shows how many watts you are above or below the nearest target boundary. Heart rate and cadence appear when sensor data is available.
 
-Presets track how many intervals you start during a ride. The **30/15** preset automatically alternates short efforts and recovery, and the display counts sets and repetitions. If you enable Karoo laps, they mark the longer phases. Each 30/15 set stays together as one lap.
+In Settings, you can enable **Countdown before work intervals** and set it to 1–30 seconds (5 seconds by default). It appears after you select or repeat a preset, and you can cancel it before the effort begins.
+
+Presets track how many intervals you start during a ride. The **30/15** preset automatically alternates short efforts and recovery, and the display counts sets and repetitions. The start countdown applies to the whole set. If you enable Karoo laps, they mark the longer phases. Each 30/15 set stays together as one lap.
 
 The 4-, 8-, and 16-minute formats draw on the work of [Seiler et al.](https://pubmed.ncbi.nlm.nih.gov/21812820/), the 30/15 format on [Rønnestad et al.](https://pubmed.ncbi.nlm.nih.gov/31977120/), and the sprint duration on a [study using 30-second sprints](https://pubmed.ncbi.nlm.nih.gov/31250088/). Power targets, recovery settings, and the Tempo and Sweet Spot presets are adjustable app defaults.
 

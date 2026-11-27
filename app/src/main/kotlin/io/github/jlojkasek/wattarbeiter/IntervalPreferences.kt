@@ -9,6 +9,16 @@ internal class IntervalPreferences(context: Context) {
         get() = preferences.getBoolean("mark_laps", false)
         set(value) { preferences.edit().putBoolean("mark_laps", value).apply() }
 
+    var countdownEnabled: Boolean
+        get() = preferences.getBoolean("countdown_enabled", false)
+        set(value) { preferences.edit().putBoolean("countdown_enabled", value).apply() }
+
+    var countdownDuration: Int
+        get() = preferences.getInt("countdown_duration", 5).coerceIn(COUNTDOWN_DURATIONS)
+        set(value) { preferences.edit().putInt("countdown_duration", value).apply() }
+
+    val workCountdownSeconds: Int get() = if (countdownEnabled) countdownDuration else 0
+
     var trainerBeta: Boolean
         get() = preferences.getBoolean("trainer_beta", false)
         set(value) { preferences.edit().putBoolean("trainer_beta", value).apply() }
@@ -45,5 +55,9 @@ internal class IntervalPreferences(context: Context) {
             .putInt("$key.microRecovery", settings.microRecoverySeconds)
             .putInt("$key.microRecoveryPercent", settings.microRecoveryPercentOfWork)
             .apply()
+    }
+
+    companion object {
+        val COUNTDOWN_DURATIONS = 1..30
     }
 }

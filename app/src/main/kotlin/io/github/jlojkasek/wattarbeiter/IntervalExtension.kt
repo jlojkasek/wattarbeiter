@@ -27,6 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -44,6 +46,7 @@ private const val CONNECT_TRAINER = "connect_trainer"
 private const val DISCONNECT_TRAINER = "disconnect_trainer"
 private const val TAP_GENERATION = "tap_generation"
 private const val END = "end"
+private const val CANCEL_COUNTDOWN = "cancel_countdown"
 
 class FieldActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -73,6 +76,7 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
     private val phaseAverage = PhasePowerAverage()
     private var choosingDuringRecovery = false
     private val tapGuard = FieldTapGuard()
+    private val viewRevision = MutableStateFlow(0)
 
     private val engine = IntervalEngine(
         markLap = {
@@ -81,6 +85,7 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
         signalPhaseChange = {
             tapGuard.invalidate()
             karoo.dispatch(PlayBeepPattern(listOf(PlayBeepPattern.Tone(frequency = 1600, durationMs = 220))))
+            viewRevision.value++
         },
     )
     private val handleAction = ::onFieldAction
@@ -101,18 +106,28 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
                     emitter.updateView(menu(displayContext, preview = true))
                     return@launch
                 }
-                do {
-                    val currentLocale = systemUiLocale()
-                    if (locale != currentLocale) {
-                        locale = currentLocale
-                        displayContext = context.withUiLocale(locale)
-                    }
-                    val run = engine.run
-                    emitter.updateView(
-                        if (run == null || choosingDuringRecovery) menu(displayContext) else active(displayContext, run)
-                    )
-                    delay(1000)
-                } while (isActive)
+                viewRevision.collectLatest {
+                    do {
+                        val currentLocale = systemUiLocale()
+                        if (locale != currentLocale) {
+                            locale = currentLocale
+                            displayContext = context.withUiLocale(locale)
+                        }
+                        val countdown = engine.countdown
+                        val run = engine.run
+                        val now = SystemClock.elapsedRealtime()
+                        emitter.updateView(when {
+                            countdown != null -> countdownView(displayContext, countdown.preset, now)
+                            run == null || choosingDuringRecovery -> menu(displayContext)
+                            else -> active(displayContext, run)
+                        })
+                        val remaining = countdown?.deadline?.minus(now)
+                        val refreshDelay = if (ride == RideState.Recording && remaining != null && remaining > 0) {
+                            (remaining - 1) % 1000 + 1
+                        } else 1000
+                        delay(refreshDelay)
+                    } while (isActive)
+                }
             }
             emitter.setCancellable { viewJob.cancel() }
         }
@@ -137,6 +152,7 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
                     tapGuard.invalidate()
                     engine.pause(SystemClock.elapsedRealtime())
                     ride = RideState.Paused(auto = false)
+                    viewRevision.value++
                 }
             }
         }
@@ -159,6 +175,7 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
                 is RideState.Paused -> engine.pause(now)
             }
             refreshTrainer()
+            viewRevision.value++
         } }
         karoo.addConsumer<ActiveRideProfile> { event -> scope.launch {
             indoor = event.profile.indoor
@@ -219,6 +236,13 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
     private fun onFieldAction(action: String, renderedGeneration: Int) {
         val now = SystemClock.elapsedRealtime()
         if (!tapGuard.accept(renderedGeneration, now)) return
+        if (engine.countdown != null) {
+            if (action == CANCEL_COUNTDOWN) {
+                engine.cancelCountdown()
+                viewRevision.value++
+            }
+            return
+        }
         if (action == PREVIOUS_PAGE) {
             if (choosingDuringRecovery) choosingDuringRecovery = false
             else if (engine.run == null) karoo.dispatch(PerformHardwareAction.TopLeftPress)
@@ -251,13 +275,14 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
             action == EARLY_RECOVERY && run != null && !recovery -> engine.recover(null, now)
             action == FREE_RECOVERY && run == null -> engine.recover(engine.lastPreset?.let(preferences::get), now)
             action == REPEAT_LAST && recovery && !choosingDuringRecovery -> engine.lastPreset?.let {
-                engine.repeatLast(preferences.get(it), now)
+                engine.repeatLast(preferences.get(it), now, preferences.workCountdownSeconds)
             }
             run == null || (recovery && choosingDuringRecovery) -> Preset.entries.firstOrNull { it.name == action }?.let {
-                engine.start(it, preferences.get(it), now)
+                engine.start(it, preferences.get(it), now, preferences.workCountdownSeconds)
                 choosingDuringRecovery = false
             }
         }
+        if (engine.countdown != null) viewRevision.value++
         refreshTrainer()
     }
 
@@ -320,6 +345,20 @@ class IntervalExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME)
             else view.bind(context, R.id.preset_recovery, FREE_RECOVERY)
         }
         return view
+    }
+
+    private fun countdownView(context: Context, preset: Preset, now: Long): RemoteViews {
+        val paused = ride is RideState.Paused
+        val seconds = engine.countdownSeconds(now).coerceAtLeast(1)
+        return RemoteViews(context.packageName, R.layout.field_countdown).apply {
+            setTextViewText(R.id.countdown_preset, preset.label(context))
+            setTextViewText(R.id.countdown_status, context.getString(
+                if (paused) R.string.ride_paused else R.string.interval_starts_in,
+            ))
+            setTextViewText(R.id.countdown_timer, seconds.toString())
+            setTextViewText(R.id.cancel_countdown, context.getString(R.string.cancel))
+            bind(context, R.id.cancel_countdown, CANCEL_COUNTDOWN)
+        }
     }
 
     private fun active(context: Context, run: IntervalRun): RemoteViews {

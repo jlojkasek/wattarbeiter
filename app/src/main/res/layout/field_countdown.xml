@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/field_bg" android:padding="8dp">
+
+    <TextView android:id="@+id/countdown_preset"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:textSize="20sp" android:textStyle="bold"
+        android:textColor="@color/field_text" />
+
+    <TextView android:id="@+id/countdown_status"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:textSize="16sp" android:textColor="@color/field_muted" />
+
+    <TextView android:id="@+id/countdown_timer"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center" android:maxLines="1" android:textStyle="bold"
+        android:fontFamily="sans-serif-condensed" android:textColor="@color/field_good"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="42sp"
+        android:autoSizeMaxTextSize="124sp" android:autoSizeStepGranularity="2sp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/cancel_countdown" style="@style/StopButton" />
+    </LinearLayout>
+</LinearLayout>

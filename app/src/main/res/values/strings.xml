@@ -26,6 +26,7 @@
     <string name="selection">Choose</string>
     <string name="end_recovery">End\nrecovery</string>
     <string name="choose_interval">Choose an interval</string>
+    <string name="interval_starts_in">Interval starts in</string>
     <string name="ride_paused">Ride paused</string>
     <string name="start_recording">Start recording a ride</string>
     <string name="recovery_running">Recovering · %1$s</string>
@@ -58,6 +59,8 @@
     <string name="trainer_connected">Trainer connected</string>
     <string name="settings_full_page">Add the data field as the only field on a data page.</string>
     <string name="mark_laps">Mark Karoo laps for intervals</string>
+    <string name="work_countdown">Countdown before work intervals</string>
+    <string name="countdown_duration">Countdown duration (seconds)</string>
     <string name="trainer_beta_hint">Use an indoor profile. Turn on ERG from the data page for each ride.</string>
     <string name="trainer_beta">Smart trainer (beta)</string>
     <string name="interval_preset">Interval preset</string>

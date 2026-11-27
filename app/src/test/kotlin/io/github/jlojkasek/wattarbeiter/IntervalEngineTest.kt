@@ -11,6 +11,71 @@ class IntervalEngineTest {
     private val engine = IntervalEngine(markLap = { laps++ }, signalPhaseChange = { signals++ })
 
     @Test
+    fun countdownDefersWorkAndLapUntilTheFullIntervalCanStart() {
+        val settings = IntervalSettings.defaults(Preset.FOUR)
+        engine.start(Preset.FOUR, settings, 0, countdownSeconds = 5)
+        engine.start(Preset.SPRINT, IntervalSettings.defaults(Preset.SPRINT), 100, countdownSeconds = 10)
+        engine.advance(4_999)
+        assertEquals(1L, engine.countdownSeconds(4_999))
+        assertNull(engine.run)
+        assertNull(engine.lastPreset)
+        assertEquals(0, laps)
+        assertEquals(0, signals)
+
+        engine.advance(5_030)
+        engine.advance(5_031)
+        assertNull(engine.countdown)
+        assertEquals(Preset.FOUR, engine.run?.preset)
+        assertEquals(1, engine.run?.workNumber)
+        assertEquals(IntervalTime(240), engine.time(5_030))
+        assertEquals(1, laps)
+        assertEquals(1, signals)
+    }
+
+    @Test
+    fun cancellingARepeatKeepsRecoveryAndTheCountdownFreezesWhilePaused() {
+        val settings = IntervalSettings.defaults(Preset.MICRO)
+        engine.start(Preset.MICRO, settings, 0)
+        engine.advance(570_000)
+        val recovery = engine.run
+        engine.repeatLast(settings, 571_000, countdownSeconds = 5)
+        engine.cancelCountdown()
+        engine.advance(576_000)
+        assertEquals(recovery, engine.run)
+        assertEquals(2, laps)
+
+        engine.repeatLast(settings, 577_000, countdownSeconds = 5)
+        engine.pause(579_000)
+        engine.advance(589_000)
+        assertEquals(3L, engine.countdownSeconds(589_000))
+        assertEquals(PhaseKind.RECOVERY, engine.run?.phase?.kind)
+        engine.resume(589_000)
+        engine.advance(591_999)
+        assertEquals(PhaseKind.RECOVERY, engine.run?.phase?.kind)
+        engine.advance(592_000)
+        assertNull(engine.countdown)
+        assertEquals(2, engine.run?.workNumber)
+        assertEquals(3, laps)
+
+        engine.advance(622_000)
+        assertEquals(PhaseKind.MICRO_RECOVERY, engine.run?.phase?.kind)
+        engine.advance(637_000)
+        assertEquals(PhaseKind.WORK, engine.run?.phase?.kind)
+        assertEquals(2, engine.run?.phase?.repetition)
+        assertNull(engine.countdown)
+    }
+
+    @Test
+    fun endingTheRideClearsAPendingStart() {
+        engine.start(Preset.FOUR, IntervalSettings.defaults(Preset.FOUR), 0, countdownSeconds = 5)
+        engine.reset()
+        engine.advance(5_000)
+        assertNull(engine.countdown)
+        assertNull(engine.run)
+        assertEquals(0, laps)
+    }
+
+    @Test
     fun workTransitionsToMatchingRecoveryAndOvertimeAddsNoLap() {
         engine.start(Preset.EIGHT, IntervalSettings.defaults(Preset.EIGHT), 0)
         engine.advance(479_999)

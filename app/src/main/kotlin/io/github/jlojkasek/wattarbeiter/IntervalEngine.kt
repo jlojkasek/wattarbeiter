@@ -58,6 +58,12 @@ internal data class IntervalRun(
 
 internal data class IntervalTime(val seconds: Long, val overtime: Boolean = false)
 
+internal data class WorkCountdown(
+    val preset: Preset,
+    val settings: IntervalSettings,
+    val deadline: Long,
+)
+
 internal class IntervalEngine(
     private val markLap: () -> Unit,
     private val signalPhaseChange: () -> Unit,
@@ -65,24 +71,39 @@ internal class IntervalEngine(
     private val workCounts = mutableMapOf<Preset, Int>()
     var run: IntervalRun? = null
         private set
+    var countdown: WorkCountdown? = null
+        private set
     var lastPreset: Preset? = null
         private set
     var pausedAt: Long? = null
         private set
 
-    fun start(preset: Preset, settings: IntervalSettings, now: Long) {
+    fun start(preset: Preset, settings: IntervalSettings, now: Long, countdownSeconds: Int = 0) {
         val current = run
-        if (current != null && current.phase.kind != PhaseKind.RECOVERY) return
-        beginWork(preset, settings, now)
+        if (countdown != null || (current != null && current.phase.kind != PhaseKind.RECOVERY)) return
+        if (countdownSeconds > 0) {
+            countdown = WorkCountdown(preset, settings, now + countdownSeconds * 1000L)
+        } else {
+            beginWork(preset, settings, now)
+        }
     }
 
-    fun repeatLast(settings: IntervalSettings, now: Long) {
+    fun repeatLast(settings: IntervalSettings, now: Long, countdownSeconds: Int = 0) {
         val preset = lastPreset ?: return
         if (run?.phase?.kind != PhaseKind.RECOVERY) return
-        beginWork(preset, settings, now)
+        start(preset, settings, now, countdownSeconds)
     }
 
-    private fun beginWork(preset: Preset, settings: IntervalSettings, now: Long) {
+    fun cancelCountdown() {
+        countdown = null
+    }
+
+    fun countdownSeconds(now: Long): Long {
+        val pending = countdown ?: return 0
+        return remainingSeconds(pending.deadline - (pausedAt ?: now))
+    }
+
+    private fun beginWork(preset: Preset, settings: IntervalSettings, now: Long, afterCountdown: Boolean = false) {
         val work = Phase(
             kind = PhaseKind.WORK,
             seconds = settings.workSeconds,
@@ -107,10 +128,14 @@ internal class IntervalEngine(
         val workNumber = workCounts.getOrDefault(preset, 0) + 1
         workCounts[preset] = workNumber
         lastPreset = preset
-        transitionTo(IntervalRun(preset, workNumber, phases, 0, now + work.seconds * 1000L))
+        transitionTo(
+            IntervalRun(preset, workNumber, phases, 0, now + work.seconds * 1000L),
+            signal = afterCountdown || run != null,
+        )
     }
 
     fun recover(settings: IntervalSettings?, now: Long) {
+        if (countdown != null) return
         val current = run
         if (current?.phase?.kind == PhaseKind.RECOVERY) return
         val recovery = current?.phases?.last() ?: recoveryPhase(settings)
@@ -119,6 +144,10 @@ internal class IntervalEngine(
     }
 
     fun stop() {
+        if (countdown != null) {
+            cancelCountdown()
+            return
+        }
         if (run != null) {
             run = null
             markLap()
@@ -127,6 +156,7 @@ internal class IntervalEngine(
 
     fun reset() {
         run = null
+        countdown = null
         pausedAt = null
         lastPreset = null
         workCounts.clear()
@@ -139,11 +169,19 @@ internal class IntervalEngine(
     fun resume(now: Long) {
         val pauseStart = pausedAt ?: return
         run = run?.let { it.copy(deadline = it.deadline + now - pauseStart) }
+        countdown = countdown?.let { it.copy(deadline = it.deadline + now - pauseStart) }
         pausedAt = null
     }
 
     fun advance(now: Long) {
         if (pausedAt != null) return
+        countdown?.let { pending ->
+            if (now >= pending.deadline) {
+                countdown = null
+                beginWork(pending.preset, pending.settings, now, afterCountdown = true)
+            }
+            return
+        }
         val current = run ?: return
         if (now < current.deadline || current.phase.kind == PhaseKind.RECOVERY) return
 
@@ -159,11 +197,10 @@ internal class IntervalEngine(
         transitionTo(current.copy(index = index, deadline = deadline), startsLap = shouldMark)
     }
 
-    private fun transitionTo(next: IntervalRun, startsLap: Boolean = true) {
-        val wasActive = run != null
+    private fun transitionTo(next: IntervalRun, startsLap: Boolean = true, signal: Boolean = run != null) {
         run = next
         if (startsLap) markLap()
-        if (wasActive) signalPhaseChange()
+        if (signal) signalPhaseChange()
     }
 
     fun time(now: Long): IntervalTime {
@@ -172,8 +209,10 @@ internal class IntervalEngine(
         if (current.phase.kind == PhaseKind.RECOVERY && remaining <= 0) {
             return IntervalTime(-remaining / 1000L, overtime = true)
         }
-        return IntervalTime((remaining.coerceAtLeast(0) + 999L) / 1000L)
+        return IntervalTime(remainingSeconds(remaining))
     }
+
+    private fun remainingSeconds(milliseconds: Long): Long = (milliseconds.coerceAtLeast(0) + 999L) / 1000L
 
     private fun recoveryPhase(settings: IntervalSettings?) = Phase(
         PhaseKind.RECOVERY, settings?.recoverySeconds ?: 180, Target.Ftp(0, settings?.recoveryFtp ?: 55),

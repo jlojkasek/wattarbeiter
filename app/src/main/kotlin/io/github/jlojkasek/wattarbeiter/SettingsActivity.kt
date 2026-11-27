@@ -62,6 +62,7 @@ class SettingsActivity : Activity() {
             minHeight = dp(52)
             setOnCheckedChangeListener { _, enabled -> preferences.markLaps = enabled }
         })
+        addCountdownSettings(content)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val betaControls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             trainerButton = Button(this).apply {
@@ -99,6 +100,39 @@ class SettingsActivity : Activity() {
 
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
+    }
+
+    private fun addCountdownSettings(content: LinearLayout) {
+        val durations = IntervalPreferences.COUNTDOWN_DURATIONS
+        val durationPicker = Spinner(this).apply {
+            id = View.generateViewId()
+            minimumHeight = dp(48)
+            adapter = ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, durations.toList())
+            setSelection(preferences.countdownDuration - durations.first)
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    preferences.countdownDuration = durations.first + position
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+        val durationControls = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (preferences.countdownEnabled) View.VISIBLE else View.GONE
+            addView(text(getString(R.string.countdown_duration), 14f).apply { labelFor = durationPicker.id })
+            addView(durationPicker)
+        }
+        content.addView(Switch(this).apply {
+            text = getString(R.string.work_countdown)
+            minHeight = dp(52)
+            isChecked = preferences.countdownEnabled
+            setOnCheckedChangeListener { _, enabled ->
+                preferences.countdownEnabled = enabled
+                durationControls.visibility = if (enabled) View.VISIBLE else View.GONE
+            }
+        })
+        content.addView(durationControls)
     }
 
     private fun trainerButtonLabel(): String =
